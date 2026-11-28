@@ -249,10 +249,19 @@ def main():
         sys.exit("нет сборки %s — сначала: python tools/build.py" % mode)
 
     Handler.mode = mode
-    socketserver.ThreadingTCPServer.allow_reuse_address = True
+    # allow_reuse_address на Windows разрешает ВТОРОМУ серверу сесть на занятый
+    # порт: запросы начинают уходить то в один, то в другой процесс, и правки
+    # «теряются». Пусть лучше падает с понятным сообщением.
+    socketserver.ThreadingTCPServer.allow_reuse_address = False
     socketserver.ThreadingTCPServer.daemon_threads = True
-    with socketserver.ThreadingTCPServer(
-            ("127.0.0.1", port), functools.partial(Handler, directory=root)) as httpd:
+    try:
+        httpd = socketserver.ThreadingTCPServer(
+            ("127.0.0.1", port), functools.partial(Handler, directory=root))
+    except OSError:
+        sys.exit("порт %d уже занят — закройте прошлый сервер "
+                 "(или укажите другой порт: python tools/serve.py %s %d)"
+                 % (port, mode, port + 1))
+    with httpd:
         hint = " · кнопка «Правка» в шапке" if mode == "full" else ""
         print("портал (%s): http://127.0.0.1:%d/%s   Ctrl+C — остановить"
               % (mode, port, hint))

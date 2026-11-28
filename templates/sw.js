@@ -30,6 +30,10 @@ self.addEventListener("fetch", (e) => {
   const u = new URL(req.url);
   if (u.origin !== location.origin) return;
 
+  // API правки каталога не кэшируем: иначе панель показывает устаревший
+  // реестр и сохранённая правка «откатывается» на глазах.
+  if (u.pathname.includes("/api/")) return;
+
   e.respondWith(
     caches.match(req).then((hit) => {
       if (hit) return hit;

@@ -211,13 +211,10 @@
       st.dirty = false;
       var warn = (res.warnings || []).length
         ? "<br>" + res.warnings.map(esc).join("<br>") : "";
-      hint.innerHTML = "Готово: файл обновлён, обе сборки пересобраны. " +
-        'Обновите страницу — <button class="btn ghost" id="bReload">Обновить</button>' + warn;
-      var b = $("#bReload", hint);
-      if (b) b.onclick = function () { location.reload(); };
-      // service worker держит старый реестр: без его снятия правку не увидеть
-      if (navigator.serviceWorker) navigator.serviceWorker.getRegistrations()
-        .then(function (all) { all.forEach(function (r) { r.update(); }); });
+      hint.innerHTML = "Готово: файл обновлён, обе сборки пересобраны." + warn;
+      // страницу перезагружаем сразу: service worker держит старую копию
+      // реестра, и открытая панель показала бы прежние названия
+      setTimeout(function () { location.href = "./"; }, 900);
     }).catch(function (e) {
       hint.innerHTML = "<b>Не сохранено:</b> " + esc(e.message);
     });

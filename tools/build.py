@@ -496,6 +496,32 @@ def read_xlsx(path):
     return {"encoding": "xlsx", "columns": header, "rows": body}
 
 
+# --- админка ------------------------------------------------------------------------------
+
+def inject_admin_hash(out_dir):
+    """Подставляет в admin.js хэш пароля из admin.password (файл вне git).
+
+    Пароль не хранится в репозитории и не попадает в студенческую сборку: там
+    admin.js вообще нет. Если файла нет — сборка полной версии предупреждает и
+    оставляет вход отключённым, чтобы не публиковать пустой пароль.
+    """
+    src = os.path.join(ROOT, "admin.password")
+    js = os.path.join(out_dir, "assets", "js", "admin.js")
+    if not os.path.isfile(js):
+        return
+    if not os.path.isfile(src):
+        text = io.open(js, encoding="utf-8").read()
+        io.open(js, "w", encoding="utf-8", newline="\n").write(
+            text.replace("__ADMIN_HASH__", "x" * 64))
+        print(" ВНИМАНИЕ: нет admin.password — вход в админку отключён")
+        return
+    pw = io.open(src, encoding="utf-8").read().strip()
+    digest = hashlib.sha256(("umk-portal-2026" + pw).encode("utf-8")).hexdigest()
+    text = io.open(js, encoding="utf-8").read()
+    io.open(js, "w", encoding="utf-8", newline="\n").write(
+        text.replace("__ADMIN_HASH__", digest))
+
+
 # --- service worker -----------------------------------------------------------------------
 
 def build_sw(out_dir):
@@ -542,13 +568,14 @@ def main():
             shutil.rmtree(out_dir)
         os.makedirs(out_dir)
         # статика хаба: в студенческую сборку попадает только каталог. Страница
-        # расписания/дедлайнов остаётся в преподавательской (dist/full не публикуется):
-        # дат сдачи в КТП нет, студенту там смотреть пока не на что.
+        # расписания/дедлайнов и админка остаются в преподавательской (dist/full
+        # не публикуется): студенту там смотреть нечего, а вход по паролю в
+        # статике всё равно не защита — файла просто не должно быть в dist/student.
         full = mode == "full"
         static = ("index.html", "404.html", "offline.html", "manifest.webmanifest",
                   "assets", "data", "favicon.svg", "icons")
         if full:
-            static = static + ("schedule.html",)
+            static = static + ("schedule.html", "admin.html")
         for item in static:
             s = os.path.join(ROOT, item)
             if not os.path.exists(s):
@@ -556,7 +583,7 @@ def main():
             if not os.path.isdir(s):
                 shutil.copy2(s, os.path.join(out_dir, item))
                 continue
-            ignore = () if full else ("ktp", "deadlines*.csv", "schedule.js", "schedule.css")
+            ignore = () if full else ("ktp", "deadlines*.csv", "schedule.js", "schedule.css", "admin.js")
             shutil.copytree(s, os.path.join(out_dir, item), ignore=shutil.ignore_patterns(*ignore))
 
         report = copy_courses(mode, out_dir)
@@ -564,6 +591,7 @@ def main():
         stats = normalize_ktp(out_dir) if full else {}
         if full:
             compile_deadlines(out_dir)
+            inject_admin_hash(out_dir)
         stamp(out_dir, mode)
 
         light, heavy, build_id = build_sw(out_dir)

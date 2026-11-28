@@ -66,6 +66,7 @@
     var words = q ? q.split(/[ ,]+/) : [];
     var out = state.courses.filter(function (c) {
       var f = state.f;
+      if (c.hidden) return false;
       if (f.course && String(c.course) !== f.course) return false;
       if (f.kind && c.kind !== f.kind) return false;
       if (f.group && (c.groups || []).indexOf(f.group) < 0) return false;
@@ -312,8 +313,13 @@
 
   /* ---------- старт ---------- */
   function boot(data) {
-    state.courses = data.courses || [];
+    state.courses = (data.courses || []).filter(function (c) { return !c.hidden; });
     state.meta = data.meta || {};
+    // имя преподавателя и логотип приходят из реестра, а не зашиты в разметку
+    if (state.meta.teacher) {
+      var t = $("#teacherName");
+      if (t) t.textContent = state.meta.teacher;
+    }
     try { Object.assign(state.f, lsGet(LS.filters, {})); } catch (e) {}
     state.f.q = "";
     // прошлой осенью фильтр мог остаться включённым: без сброса каталог пуст

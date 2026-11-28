@@ -28,11 +28,12 @@ a{color:var(--acc2)}
   backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
 .top-in{width:min(1220px,100% - 32px);margin:0 auto;display:flex;align-items:center;gap:16px;padding:12px 0}
 .brand{display:flex;align-items:center;gap:12px;text-decoration:none;color:inherit}
-.brand-mark{display:grid;place-items:center;width:44px;height:44px;border-radius:12px;
-  background:linear-gradient(140deg,var(--acc),var(--acc2));color:#0b1220;font-weight:800;font-size:14px;letter-spacing:.5px}
+.brand-logo{width:46px;height:46px;border-radius:50%;object-fit:cover;flex:none;
+  border:1px solid var(--line);background:#fff}
 .brand-txt{display:flex;flex-direction:column;line-height:1.25}
 .brand-txt b{font-size:15px}
 .brand-txt small{color:var(--tx3);font-size:11.5px}
+.brand-txt .teacher{font-size:11.5px;font-style:italic}
 .nav{margin-left:auto;display:flex;align-items:center;gap:6px}
 .nav a{padding:8px 12px;border-radius:10px;text-decoration:none;color:var(--tx2);font-size:14px;font-weight:600}
 .nav a:hover{background:var(--card);color:var(--tx)}
@@ -40,6 +41,47 @@ a{color:var(--acc2)}
 .icon-btn{width:38px;height:38px;border-radius:10px;border:1px solid var(--line);background:var(--card);
   color:var(--tx);cursor:pointer;font-size:16px}
 .icon-btn:hover{border-color:var(--acc)}
+
+/* администрирование (только dist/full, в студенческой сборке файла нет) */
+.login{max-width:420px;margin:12vh auto;background:var(--card);border:1px solid var(--line);
+  border-radius:var(--r);padding:26px}
+.login h2{margin:0 0 6px;font-size:19px}
+.login p{margin:0 0 16px;color:var(--tx3);font-size:13px}
+.login input{width:100%;padding:12px 14px;border-radius:11px;border:1px solid var(--line);
+  background:var(--bg2);color:var(--tx);font-size:15px}
+.login input:focus{outline:none;border-color:var(--acc)}
+.login .err{color:var(--bad);font-size:13px;min-height:18px;margin:8px 0 0}
+.admin-bar{display:flex;align-items:center;gap:12px;margin:6px 0 18px;flex-wrap:wrap}
+.admin-bar h1{margin:0;font-size:21px}
+.admin-note{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--warn);
+  border-radius:10px;padding:12px 15px;font-size:13.5px;color:var(--tx2);margin-bottom:18px}
+.admin-table{width:100%;border-collapse:collapse;font-size:13.5px;background:var(--card);
+  border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+.admin-table th,.admin-table td{padding:9px 11px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+.admin-table th{background:var(--card2);font-size:11.5px;color:var(--tx3);text-transform:uppercase;letter-spacing:.3px}
+.admin-table tr:last-child td{border-bottom:0}
+.admin-table td.num{text-align:right;white-space:nowrap;color:var(--tx2)}
+.admin-table tr.off td{opacity:.45;text-decoration:line-through}
+.row-acts{display:flex;gap:5px;flex-wrap:wrap}
+.row-acts button{font-size:11.5px;padding:4px 9px;border-radius:7px;border:1px solid var(--line);
+  background:var(--card2);color:var(--tx);cursor:pointer;white-space:nowrap}
+.row-acts button:hover{border-color:var(--acc)}
+.row-acts .del{border-color:var(--bad);color:var(--bad)}
+.row-acts .del:hover{background:var(--bad);color:#fff}
+.admin-form{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:18px;margin:16px 0}
+.admin-form h3{margin:0 0 14px;font-size:15px}
+.admin-form .row{display:flex;gap:10px;flex-wrap:wrap}
+.admin-form label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--tx3);
+  margin-bottom:10px;flex:1;min-width:170px}
+.admin-form input,.admin-form textarea{padding:9px 11px;border-radius:9px;border:1px solid var(--line);
+  background:var(--bg2);color:var(--tx);font-size:13.5px;font-family:inherit;width:100%}
+.admin-form textarea{min-height:60px;resize:vertical}
+.admin-form .btns{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
+.btn.warn{background:var(--warn);border-color:var(--warn);color:#20180a}
+.btn.bad{background:transparent;border-color:var(--bad);color:var(--bad)}
+.export-box{background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:12px;
+  font:12px/1.5 ui-monospace,Consolas,monospace;white-space:pre-wrap;word-break:break-all;
+  max-height:280px;overflow:auto;margin:10px 0}
 
 /* герой */
 .hero{padding:26px 0 6px}

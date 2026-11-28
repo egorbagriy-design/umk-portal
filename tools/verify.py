@@ -98,6 +98,10 @@ def check_hub(mode):
                 problems.append(("HUB-LINK", page, "ссылка на schedule.html вне студенческого объёма"))
         if os.path.exists(os.path.join(base, "schedule.html")):
             problems.append(("HUB-LEAK", mode, "в студенческой сборке есть schedule.html"))
+        # админка в публичную сборку попадать не должна ни файлом, ни скриптом
+        for leak in ("admin.html", os.path.join("assets", "js", "admin.js")):
+            if os.path.exists(os.path.join(base, leak)):
+                problems.append(("ADMIN-LEAK", mode, leak))
 
     sw = os.path.join(base, "sw.js")
     if not os.path.isfile(sw):

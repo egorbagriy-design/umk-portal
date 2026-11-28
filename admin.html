@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Управление каталогом · УМК</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#0f1720">
+<link rel="icon" href="favicon.svg">
+<link rel="stylesheet" href="assets/css/hub.css">
+</head>
+<body data-view="admin">
+<header class="top">
+  <div class="top-in">
+    <a class="brand" href="./">
+      <img class="brand-logo" src="icons/college-logo.jpg" alt="">
+      <span class="brand-txt"><b>Управление каталогом</b><small>служебная страница</small></span>
+    </a>
+    <nav class="nav">
+      <a href="./">← К каталогу</a>
+      <button id="themeBtn" class="icon-btn" title="Тема" aria-label="Сменить тему">◐</button>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <!-- вход -->
+  <section id="gate" hidden>
+    <form class="login" id="loginForm" autocomplete="off">
+      <h2>Вход для преподавателя</h2>
+      <p>Раздел не для студентов: изменение каталога дисциплин.</p>
+      <input id="pw" type="password" placeholder="Пароль" autocomplete="current-password" required>
+      <p class="err" id="pwErr"></p>
+      <div class="btns" style="display:flex;gap:8px">
+        <button class="btn pri" type="submit">Войти</button>
+        <a class="btn ghost" href="./">Отмена</a>
+      </div>
+    </form>
+  </section>
+
+  <!-- рабочая часть -->
+  <section id="work" hidden>
+    <div class="admin-bar">
+      <h1>Дисциплины</h1>
+      <span id="cnt" class="found"></span>
+      <span style="margin-left:auto"></span>
+      <button class="btn" id="addBtn">+ Добавить дисциплину</button>
+      <button class="btn ghost" id="exportBtn">Экспорт JSON</button>
+      <button class="btn ghost" id="resetBtn">Сбросить правки</button>
+      <button class="btn ghost" id="logoutBtn">Выйти</button>
+    </div>
+
+    <div class="admin-note" id="note">
+      Правки сохраняются в этом браузере. Чтобы их увидели студенты, нажмите
+      «Экспорт JSON», скопируйте содержимое в <code>data/courses.json</code> и
+      пересоберите портал: <code>python tools/build.py</code>.
+    </div>
+
+    <div id="formHost"></div>
+
+    <table class="admin-table">
+      <thead>
+        <tr>
+          <th style="width:90px">Код</th>
+          <th>Название</th>
+          <th style="width:70px">Курс</th>
+          <th style="width:110px">Группы</th>
+          <th style="width:130px">Семестры</th>
+          <th style="width:90px">Файл</th>
+          <th style="width:190px"></th>
+        </tr>
+      </thead>
+      <tbody id="rows"></tbody>
+    </table>
+
+    <div id="exportHost"></div>
+  </section>
+</main>
+
+<footer class="foot">
+  <span id="buildInfo"></span>
+</footer>
+
+<script src="assets/js/admin.js"></script>
+</body>
+</html>

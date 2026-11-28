@@ -135,8 +135,6 @@ def inject_shell(html, slug, mode):
             'gap:10px;align-items:center;padding:8px 14px;background:#101725;color:#e8eefc;'
             'font:600 13px/1.4 system-ui,-apple-system,Segoe UI,sans-serif;border-bottom:2px solid #2f6f4f">'
             '<a href="../../index.html" style="color:#8fd6b0;text-decoration:none">&larr; Каталог УМК</a>'
-            '<span style="opacity:.55">|</span>'
-            '<a href="../../schedule.html" style="color:#9ec5f0;text-decoration:none">Расписание и дедлайны</a>'
             '<span style="margin-left:auto;opacity:.6">%s</span></div>'
         ) % ("полная версия" if mode == "full" else "студенческая версия")
         html = re.sub(r"(<body[^>]*>)", r"\1" + bar, html, count=1, flags=re.I)
@@ -203,7 +201,7 @@ def prettify_material(name):
     return " ".join(words)
 
 
-def attach_materials(out_dir, course_files):
+def attach_materials(out_dir, course_files, mode="student"):
     """Дописывает список материалов и размер в реестр курсов внутри сборки."""
     reg = os.path.join(out_dir, "data", "courses.json")
     data = json.load(io.open(reg, encoding="utf-8"))
@@ -215,7 +213,11 @@ def attach_materials(out_dir, course_files):
         # в студенческой сборке части разделов нет — меню хаба показываем только живое
         html = io.open(os.path.join(out_dir, c["entry"]), encoding="utf-8").read()
         live = all_ids(html)
-        c["anchors"] = [a for a in c["anchors"] if a in live]
+        anchors = [a for a in c["anchors"] if a in live]
+        if mode == "student":
+            # вырезанные панели остаются в файле лишь заглушками для JS — в меню их быть не должно
+            anchors = [a for a in anchors if a not in TEACHER_SECTIONS]
+        c["anchors"] = anchors
     io.open(reg, "w", encoding="utf-8", newline="\n").write(
         json.dumps(data, ensure_ascii=False, indent=2))
     # тот же реестр скриптом: при открытии через file:// fetch запрещён политикой
@@ -496,16 +498,20 @@ def read_xlsx(path):
 
 # --- service worker -----------------------------------------------------------------------
 
-def build_sw(out_dir, build_id):
+def build_sw(out_dir):
     """Точный precache: офлайн работает даже без сети сразу после первого визита.
 
     Тяжёлые PDF/XLSX (портал весит ~10 МБ в основном за счёт них) в обязательный
     кэш не кладём — иначе install падает на медленном Wi-Fi. Они докупаются
     фоном сообщением precache-deferred и по требованию.
+
+    Имя кэша = контрольная сумма его содержимого. Пока файлы не поменялись, ID
+    тот же и перезагрузки у студентов не происходит; поправил один УМК — кэш
+    переименовался, браузер скачал заново только изменившееся.
     """
     skip = (os.path.join("dist",), os.path.join("tools",), os.path.join(".git",))
     heavy_ext = (".pdf", ".xlsx", ".docx", ".doc", ".zip")
-    light, heavy = [], []
+    light, heavy, digest = [], [], hashlib.sha1()
     for base, dirs, names in os.walk(out_dir):
         dirs[:] = [d for d in dirs if not d.startswith(".")]
         for n in names:
@@ -516,12 +522,16 @@ def build_sw(out_dir, build_id):
             if n in ("sw.js", "build.py") or rel.startswith("templates/"):
                 continue
             (heavy if n.lower().endswith(heavy_ext) else light).append(rel)
+    for rel in sorted(set(light)):
+        digest.update(rel.encode("utf-8"))
+        digest.update(open(os.path.join(out_dir, *rel.split("/")), "rb").read())
+    build_id = digest.hexdigest()[:10]
     tpl = io.open(os.path.join(ROOT, "templates", "sw.js"), encoding="utf-8").read()
     io.open(os.path.join(out_dir, "sw.js"), "w", encoding="utf-8", newline="\n").write(
         tpl.replace("__BUILD_ID__", build_id)
            .replace("__PRECACHE__", json.dumps(sorted(set(light)), ensure_ascii=False))
            .replace("__DEFERRED__", json.dumps(sorted(set(heavy)), ensure_ascii=False)))
-    return len(light), len(heavy)
+    return len(light), len(heavy), build_id
 
 
 def main():
@@ -531,23 +541,32 @@ def main():
         if os.path.isdir(out_dir):
             shutil.rmtree(out_dir)
         os.makedirs(out_dir)
-        # статика хаба копируется как есть
-        for item in ("index.html", "schedule.html", "404.html", "offline.html",
-                     "manifest.webmanifest", "assets", "data", "favicon.svg", "icons"):
+        # статика хаба: в студенческую сборку попадает только каталог. Страница
+        # расписания/дедлайнов остаётся в преподавательской (dist/full не публикуется):
+        # дат сдачи в КТП нет, студенту там смотреть пока не на что.
+        full = mode == "full"
+        static = ("index.html", "404.html", "offline.html", "manifest.webmanifest",
+                  "assets", "data", "favicon.svg", "icons")
+        if full:
+            static = static + ("schedule.html",)
+        for item in static:
             s = os.path.join(ROOT, item)
             if not os.path.exists(s):
                 continue
-            d = os.path.join(out_dir, item)
-            shutil.copytree(s, d) if os.path.isdir(s) else shutil.copy2(s, d)
+            if not os.path.isdir(s):
+                shutil.copy2(s, os.path.join(out_dir, item))
+                continue
+            ignore = () if full else ("ktp", "deadlines*.csv", "schedule.js", "schedule.css")
+            shutil.copytree(s, os.path.join(out_dir, item), ignore=shutil.ignore_patterns(*ignore))
 
         report = copy_courses(mode, out_dir)
-        attach_materials(out_dir, report_files(report))
-        stats = normalize_ktp(out_dir)
-        dl = compile_deadlines(out_dir)
+        attach_materials(out_dir, report_files(report), mode)
+        stats = normalize_ktp(out_dir) if full else {}
+        if full:
+            compile_deadlines(out_dir)
         stamp(out_dir, mode)
 
-        build_id = hashlib.sha1(("%s%s" % (mode, os.environ.get("UMK_REV", ""))).encode()).hexdigest()[:10]
-        light, heavy = build_sw(out_dir, build_id)
+        light, heavy, build_id = build_sw(out_dir)
         io.open(os.path.join(out_dir, ".nojekyll"), "w").write("")
 
         print("\n=== build %s -> dist/%s ===" % (mode, mode))

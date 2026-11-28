@@ -1,7 +1,7 @@
 {
   "name": "Каталог УМК · 09.02.07",
   "short_name": "УМК",
-  "description": "Учебно-методические комплексы по дисциплинам специальности 09.02.07: лекции, практические работы, дедлайны сдачи. Работает офлайн.",
+  "description": "Учебно-методические комплексы по дисциплинам специальности 09.02.07: лекции, практические работы, формы сдачи отчётов. Работает офлайн.",
   "lang": "ru",
   "dir": "ltr",
   "start_url": "./index.html",
@@ -16,8 +16,5 @@
     { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
     { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
     { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
-  ],
-  "shortcuts": [
-    { "name": "Расписание и дедлайны", "short_name": "Расписание", "url": "./schedule.html", "icons": [{ "src": "favicon.svg", "sizes": "any" }] }
   ]
 }

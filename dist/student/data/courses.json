@@ -4,7 +4,7 @@
     "updated": "2026-11-28",
     "format": 1,
     "build": "student",
-    "totalBytes": 9942214
+    "totalBytes": 9941006
   },
   "terms": [
     {
@@ -79,7 +79,7 @@
           "size": 5695
         }
       ],
-      "bytes": 3104481
+      "bytes": 3104330
     },
     {
       "slug": "opd-02",
@@ -125,7 +125,7 @@
           "size": 14528
         }
       ],
-      "bytes": 392720
+      "bytes": 392569
     },
     {
       "slug": "opd-11",
@@ -193,7 +193,7 @@
           "size": 1982418
         }
       ],
-      "bytes": 4156805
+      "bytes": 4156654
     },
     {
       "slug": "mdk-05-01",
@@ -232,7 +232,7 @@
       ],
       "summary": "Методология проектирования ИС: требования, модели, интерфейсы, прототипирование. 48 лекционных и 18 практических занятий, итоговый контроль.",
       "materials": [],
-      "bytes": 597225
+      "bytes": 597074
     },
     {
       "slug": "mdk-06-01",
@@ -264,8 +264,7 @@
         "lectures",
         "practicals",
         "project",
-        "submission",
-        "teacher"
+        "submission"
       ],
       "tags": [
         "внедрение",
@@ -288,7 +287,7 @@
           "size": 4544
         }
       ],
-      "bytes": 470279
+      "bytes": 470128
     },
     {
       "slug": "mdk-06-02",
@@ -344,7 +343,7 @@
           "size": 4153
         }
       ],
-      "bytes": 264448
+      "bytes": 264297
     },
     {
       "slug": "mdk-08-01",
@@ -399,7 +398,7 @@
           "size": 15927
         }
       ],
-      "bytes": 360135
+      "bytes": 359984
     },
     {
       "slug": "mdk-09-01",
@@ -439,8 +438,7 @@
         "consultations",
         "technical-spec",
         "submission",
-        "assessment",
-        "teacher-module"
+        "assessment"
       ],
       "tags": [
         "html",
@@ -470,7 +468,7 @@
           "size": 4455
         }
       ],
-      "bytes": 596121
+      "bytes": 595970
     }
   ]
 }

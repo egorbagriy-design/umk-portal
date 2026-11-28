@@ -170,8 +170,14 @@
       }).join("") + "</div>";
   }
 
-  function anchorName(a) {    return { start: "Начало курса", search: "Поиск по курсу", map: "Карта дисциплины", lectures: "Лекции",
-      practicals: "Практические работы", project: "Итоговый проект", submission: "Форма сдачи",
+  function anchorName(a) {
+    return { start: "Начало курса", search: "Поиск по курсу", map: "Карта дисциплины",
+      "course-map": "Карта дисциплины", roadmap: "Маршрут по курсу", lectures: "Лекции",
+      "deep-lectures": "Лекции подробно", practicals: "Практические работы",
+      coursework: "Курсовая работа", project: "Итоговый проект", capstone: "Сквозной проект",
+      consultations: "Консультации", "technical-spec": "Техническое задание",
+      submission: "Форма сдачи отчёта", assessment: "Критерии оценивания",
+      final: "Итоговый контроль", course3: "3 курс", course4: "4 курс",
       teacher: "Преподавателю", grades: "Ведомость" }[a] || a;
   }
 

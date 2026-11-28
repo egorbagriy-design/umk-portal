@@ -14,6 +14,10 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 GET_ID = re.compile(r"""getElement\w*ById\(\s*['"]([\w-]+)['"]\s*\)""")
 QUERY = re.compile(r"""querySelector(?:All)?\(\s*['"]#([\w-]+)['"]""")
 HREF = re.compile(r"""href=["']#([\w-]+)["']""")
+# разделы, вырезанные из студенческой сборки: они могут остаться только пустыми
+# заглушками для JS, но предлагать их студенту в меню нельзя
+TEACHER_SECTIONS = ("teacher", "teacher-module", "gradebook", "grades", "journal",
+                    "variants", "variant-generator")
 
 
 def check_build(mode):
@@ -74,6 +78,19 @@ def check_hub(mode):
             gone = [a for a in c["anchors"] if a not in ids]
             if gone:
                 problems.append(("ANCHOR", c["slug"], ", ".join(gone)))
+        # студенческий каталог не должен предлагать разделы преподавателя
+        if mode == "student":
+            offered = [a for a in c.get("anchors", []) if a in TEACHER_SECTIONS]
+            if offered:
+                problems.append(("HUB-LEAK", c["slug"], "в меню: " + ", ".join(offered)))
+
+    if mode == "student":
+        for page in ("index.html", "404.html", "offline.html"):
+            p = os.path.join(base, page)
+            if os.path.isfile(p) and "schedule.html" in io.open(p, encoding="utf-8").read():
+                problems.append(("HUB-LINK", page, "ссылка на schedule.html вне студенческого объёма"))
+        if os.path.exists(os.path.join(base, "schedule.html")):
+            problems.append(("HUB-LEAK", mode, "в студенческой сборке есть schedule.html"))
 
     sw = os.path.join(base, "sw.js")
     if not os.path.isfile(sw):

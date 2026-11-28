@@ -5,7 +5,7 @@ const PRECACHE = __PRECACHE__;   // обязательный минимум: о�
 const DEFERRED = __DEFERRED__;   // тяжёлые файлы (PDF/XLSX) — кэшируются по требованию
 
 // пути относительные к sw.js: портал может лежать в подпапке (login.github.io/umk-portal/)
-const url = (p) => new URL(p, self.location).href;
+const url = (p) => new URL(p.replace(/^\//, ""), self.location).href;
 
 self.addEventListener("install", (e) => {
   e.waitUntil(

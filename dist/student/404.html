@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Страница не найдена · Каталог УМК</title>
+<meta name="theme-color" content="#0f1720">
+<link rel="stylesheet" href="assets/css/hub.css">
+</head>
+<body>
+<header class="top">
+  <div class="top-in">
+    <a class="brand" href="./"><span class="brand-mark">УМК</span>
+      <span class="brand-txt"><b>Каталог дисциплин</b><small>09.02.07</small></span></a>
+  </div>
+</header>
+<main>
+  <section class="hero">
+    <h1>404 · такой страницы нет</h1>
+    <p class="lead">Возможно, ссылка устарела: дисциплины переехали на адреса вида <code>courses/mdk-06-01/</code>. Начните с каталога — там актуальный список всех восьми УМК.</p>
+    <div class="hero-stats"><div class="stat"><b>8</b><span>дисциплин в каталоге</span></div></div>
+    <p style="margin-top:22px"><a class="btn pri" href="./">В каталог дисциплин</a>
+       <a class="btn ghost" href="schedule.html">Расписание и дедлайны</a></p>
+  </section>
+</main>
+<script>
+  // GitHub Pages отдаёт 404.html для URL любой глубины — ссылки привязываем к корню портала
+  (function () {
+    var p = location.pathname.split("/"), i = p.indexOf("404.html");
+    var base = p.slice(0, i < 0 ? 1 : i).join("/") + "/";
+    document.querySelectorAll("a").forEach(function (a) {
+      a.setAttribute("href", base + a.getAttribute("href").replace(/^\.\//, ""));
+    });
+    var css = document.querySelector("link[rel=stylesheet]");
+    if (css) css.setAttribute("href", base + "assets/css/hub.css");
+  })();
+</script>
+</body>
+</html>

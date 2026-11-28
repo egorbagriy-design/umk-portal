@@ -1,0 +1,18 @@
+# Исходные УМК редактируются в Word/редакторах — нормализуем переводы строк
+* text=auto eol=lf
+*.html text eol=lf
+*.css  text eol=lf
+*.js   text eol=lf
+*.json text eol=lf
+*.md   text eol=lf
+*.yml  text eol=lf
+*.svg  text eol=lf
+
+# Двоичные материалы КТП: храним байт-в-байт.
+# CP1251-выгрузки с CRLF — конвертация переводов строк тут не нужна,
+# а исходный файл должен остаться ровно тем, что выгрузили из 1С.
+*.csv  binary
+*.pdf  binary
+*.xlsx binary
+*.docx binary
+*.png  binary

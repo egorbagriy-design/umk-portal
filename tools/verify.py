@@ -61,10 +61,17 @@ def check_hub(mode):
     if not os.path.isfile(reg_path):
         return [("REGISTRY", mode, "нет data/courses.json")]
     reg = json.load(io.open(reg_path, encoding="utf-8"))
+    bad_terms = set()
     for c in reg["courses"]:
         for need in ("slug", "code", "title", "entry", "topics", "anchors"):
             if need not in c:
                 problems.append(("REGISTRY", c.get("slug", "?"), "нет поля %s" % need))
+        # семестр задаётся кодом ГГГГ-ГГГГ-Н: по нему хаб считает, что идёт сейчас
+        for t in c.get("terms", []):
+            if not re.match(r"^\d{4}-\d{4}-[12]$", t):
+                bad_terms.add("%s: %s" % (c["slug"], t))
+    if bad_terms:
+        problems.append(("TERM", mode, "; ".join(sorted(bad_terms))))
         entry = os.path.join(base, c["entry"])
         if not os.path.isfile(entry):
             problems.append(("ENTRY", c["slug"], "нет файла %s" % c["entry"]))

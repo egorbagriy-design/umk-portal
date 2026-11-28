@@ -6,9 +6,27 @@
 
   var DATA = "data/courses.json";
   var LS = { theme: "umk.theme", fav: "umk.favs", recent: "umk.recent", filters: "umk.filters" };
-  var CURRENT_TERM = "2026-2027-1";
 
-  var state = { courses: [], terms: [], meta: {}, f: { q: "", course: null, term: null, group: null, kind: null, recent: false }, sort: "code" };
+  /* Учебный год начинается 1 сентября. Зимняя сессия и каникулы относятся к
+     первому семестру, поэтому граница — не 31 августа, а конец января. */
+  function termOf(now) {
+    var y = now.getFullYear(), m = now.getMonth() + 1, d = now.getDate();
+    if (m >= 9) return { start: y, part: 1 };
+    if (m === 1 && d <= 25) return { start: y - 1, part: 1 };
+    return { start: y - 1, part: 2 };
+  }
+  function termId(t) { return t.start + "-" + (t.start + 1) + "-" + t.part; }
+  var CURRENT_TERM = termId(termOf(new Date()));
+
+  // метку выводим из кода: ручная подпись «осень» уже однажды соврала про весну
+  function termLabel(id) {
+    var p = /^(\d{4})-(\d{4})-([12])$/.exec(id);
+    if (!p) return id;
+    return p[1].slice(2) + "/" + p[2].slice(2) + " · " + p[3] + " сем.";
+  }
+  function isPast(id) { return id < CURRENT_TERM; }
+
+  var state = { courses: [], meta: {}, f: { q: "", course: null, term: null, group: null, kind: null, recent: false }, sort: "code" };
 
   /* ---------- тема ---------- */
   function applyTheme(t) {
@@ -85,6 +103,18 @@
     });
   }
 
+  function allTerms() {
+    var seen = [];
+    state.courses.forEach(function (c) {
+      (c.terms || []).forEach(function (t) { if (seen.indexOf(t) < 0) seen.push(t); });
+    });
+    // актуальные и будущие — первыми, завершённые уходят вниз списка
+    return seen.sort(function (a, b) {
+      var pa = isPast(a) ? 1 : 0, pb = isPast(b) ? 1 : 0;
+      return pa - pb || (a < b ? -1 : a > b ? 1 : 0);
+    });
+  }
+
   function renderFilters() {
     ["fCourse", "fTerm", "fGroup", "fKind"].forEach(function (id) {
       var host = $("#" + id);
@@ -95,11 +125,12 @@
     chips($("#fKind"), uniq(state.courses.map(function (c) { return c.kind; })).sort(), "kind");
     chips($("#fGroup"), uniq(state.courses.map(function (c) { return c.groups || []; }).reduce(function (a, b) { return a.concat(b); }, [])).sort(), "group");
     var termHost = $("#fTerm");
-    state.terms.forEach(function (t) {
+    allTerms().forEach(function (id) {
       var b = document.createElement("button");
-      b.className = "chip" + (state.f.term === t.id ? " on" : "");
-      b.textContent = t.label;
-      b.onclick = function () { state.f.term = state.f.term === t.id ? null : t.id; lsSet(LS.filters, state.f); render(); };
+      b.className = "chip" + (state.f.term === id ? " on" : "") + (isPast(id) ? " past" : "");
+      b.textContent = termLabel(id);
+      if (id === CURRENT_TERM) b.title = "идёт сейчас";
+      b.onclick = function () { state.f.term = state.f.term === id ? null : id; lsSet(LS.filters, state.f); render(); };
       termHost.appendChild(b);
     });
   }
@@ -282,10 +313,11 @@
   /* ---------- старт ---------- */
   function boot(data) {
     state.courses = data.courses || [];
-    state.terms = data.terms || [];
     state.meta = data.meta || {};
     try { Object.assign(state.f, lsGet(LS.filters, {})); } catch (e) {}
     state.f.q = "";
+    // прошлой осенью фильтр мог остаться включённым: без сброса каталог пуст
+    if (state.f.term && allTerms().indexOf(state.f.term) < 0) { state.f.term = null; lsSet(LS.filters, state.f); }
 
     renderFilters(); renderStats(); renderGrid();
     $("#buildInfo").textContent = "обновлено " + (state.meta.updated || "—");

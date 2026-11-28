@@ -11,6 +11,8 @@
   --acc:#128a5b; --acc2:#1a63b8; --shadow:0 8px 24px rgba(20,32,46,.09);
 }
 *{box-sizing:border-box}
+/* классы читалки/панелей задают display, поэтому атрибут hidden нужно защищать */
+[hidden]{display:none !important}
 html{scroll-behavior:smooth}
 body{
   margin:0;background:

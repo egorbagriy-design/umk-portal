@@ -17,10 +17,10 @@
     ["color", "Цвет карточки", "#5fd0a0"]
   ];
   var AREAS = [
-    ["summary", "Описание в карточке"],
-    ["tags", "Теги через запятую (ищутся поиском)"],
-    ["groups", "Группы через запятую"],
-    ["terms", "Семестры через запятую: 2026-2027-1, 2026-2027-2"]
+    ["summary", "Описание в карточке", false],
+    ["tags", "Теги через запятую (ищутся поиском)", true],
+    ["groups", "Группы через запятую", true],
+    ["terms", "Семестры через запятую: 2026-2027-1, 2026-2027-2", true]
   ];
 
   var st = { data: null, sources: {}, dirty: false, editing: null };
@@ -55,9 +55,14 @@
     });
     return host;
   }
+  // закрывает верхнее окно: список и форма могут быть открыты одновременно
   function close() {
-    var m = $(".edit-modal");
-    if (m) m.remove();
+    var list = document.querySelectorAll(".edit-modal");
+    if (list.length) list[list.length - 1].remove();
+  }
+  function closeAll() {
+    var list = document.querySelectorAll(".edit-modal");
+    for (var i = 0; i < list.length; i++) list[i].remove();
   }
 
   /* ---------- вход ---------- */
@@ -87,6 +92,7 @@
   /* ---------- список дисциплин ---------- */
   function openList() {
     Promise.all([api("/api/courses"), api("/api/sources")]).then(function (res) {
+      closeAll();
       st.data = res[0];
       st.sources = res[1].sources || {};
       var rows = (st.data.courses || []).map(function (c, i) {
@@ -119,20 +125,22 @@
         "<th style='width:186px'></th></tr></thead><tbody>" + rows + "</tbody></table>");
 
       win.addEventListener("click", function (e) {
-        var t = e.target, i = t.getAttribute("data-edit");
-        if (i !== null) return openForm(+i);
-        i = t.getAttribute("data-hide");
-        if (i !== null) { var c = st.data.courses[+i]; c.hidden = !c.hidden; st.dirty = true; close(); openList(); return; }
-        i = t.getAttribute("data-del");
-        if (i !== null) {
-          var d = st.data.courses[+i];
-          if (!confirm("Убрать «" + d.code + "» из каталога? Файлы УМК останутся на месте.")) return;
-          st.data.courses.splice(+i, 1);
-          st.dirty = true; close(); openList(); return;
-        }
-        if (t.id === "bAdd") return openForm(null);
-        if (t.id === "bSave") return save(win);
-        if (t.id === "bOut") return api("/api/logout", {}).then(function () { location.reload(); });
+        try {
+          var t = e.target, i = t.getAttribute("data-edit");
+          if (i !== null) return openForm(+i);
+          i = t.getAttribute("data-hide");
+          if (i !== null) { var c = st.data.courses[+i]; c.hidden = !c.hidden; st.dirty = true; close(); openList(); return; }
+          i = t.getAttribute("data-del");
+          if (i !== null) {
+            var d = st.data.courses[+i];
+            if (!confirm("Убрать «" + d.code + "» из каталога? Файлы УМК останутся на месте.")) return;
+            st.data.courses.splice(+i, 1);
+            st.dirty = true; close(); openList(); return;
+          }
+          if (t.id === "bAdd") return openForm(null);
+          if (t.id === "bSave") return save(win);
+          if (t.id === "bOut") return api("/api/logout", {}).then(function () { location.reload(); });
+        } catch (err) { alert("Не удалось открыть форму: " + err.message); }
       });
     }).catch(function (e) { alert(e.message); });
   }
@@ -145,6 +153,8 @@
           tags: [], groups: [], terms: [], topics: { lectures: 0, practicals: 0 },
           color: "", anchors: [] }
       : st.data.courses[index];
+    if (!c) return alert("Не удалось открыть форму: дисциплина не найдена");
+    if (!c.topics || typeof c.topics !== "object") c.topics = { lectures: 0, practicals: 0 };
 
     var inputs = FIELDS.map(function (f) {
       var v = c[f[0]];
@@ -152,8 +162,10 @@
         '" value="' + esc(v == null ? "" : v) + '"></label>';
     }).join("");
     var areas = AREAS.map(function (f) {
+      var v = c[f[0]];
+      var text = f[2] && v instanceof Array ? v.join(", ") : (v == null ? "" : v);
       return '<label>' + f[1] + '<textarea data-f="' + f[0] + '">' +
-        esc((c[f[0]] || []).join(", ")) + "</textarea></label>";
+        esc(text) + "</textarea></label>";
     }).join("");
 
     var opts = Object.keys(st.sources).map(function (slug) {

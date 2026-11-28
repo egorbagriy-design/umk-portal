@@ -45,6 +45,28 @@ SOURCES = {
 # ведомости, распределение вариантов и модуль преподавателя.
 TEACHER_SECTIONS = ("teacher", "teacher-module", "gradebook", "grades", "journal",
                     "variants", "variant-generator")
+
+
+def discover_sources():
+    """Подхватывает курсы, положенные в src/<slug>/, но не вписанные в SOURCES.
+
+    Без этого дисциплина, добавленная через панель правки, попала бы в реестр,
+    но не в сборку: файл бы просто не скопировался.
+    """
+    base = os.path.join(ROOT, "src")
+    if not os.path.isdir(base):
+        return
+    for slug in sorted(os.listdir(base)):
+        path = os.path.join(base, slug)
+        if slug in SOURCES or not os.path.isdir(path):
+            continue
+        pages = [f for f in sorted(os.listdir(path)) if f.lower().endswith(".html")]
+        if pages:
+            SOURCES[slug] = (slug, pages[0])
+
+
+discover_sources()
+
 BUILD_ID = ""
 DATE = __import__("datetime").date.today().isoformat()
 
@@ -208,12 +230,21 @@ def attach_materials(out_dir, course_files, mode="student"):
     for c in data["courses"]:
         files = course_files.get(c["slug"], [])
         c["materials"] = files
-        c["bytes"] = sum(f["size"] for f in files) + os.path.getsize(
-            os.path.join(out_dir, "courses", c["slug"], "index.html"))
+        entry = os.path.join(out_dir, c["entry"])
+        if not os.path.isfile(entry):
+            # курс добавлен в реестр, но папки src/<slug>/ ещё нет — каталог
+            # не должен падать из-за этого, карточка просто останется пустой
+            c["bytes"] = sum(f["size"] for f in files)
+            c["anchors"] = []
+            continue
+        c["bytes"] = sum(f["size"] for f in files) + os.path.getsize(entry)
         # в студенческой сборке части разделов нет — меню хаба показываем только живое
-        html = io.open(os.path.join(out_dir, c["entry"]), encoding="utf-8").read()
+        html = io.open(entry, encoding="utf-8").read()
         live = all_ids(html)
-        anchors = [a for a in c["anchors"] if a in live]
+        # новый курс приходит без якорей: берём разделы прямо из документа,
+        # чтобы в карточке сразу работал список «перейти к разделу»
+        anchors = c["anchors"] or guess_anchors(html, live)
+        anchors = [a for a in anchors if a in live]
         if mode == "student":
             # вырезанные панели остаются в файле лишь заглушками для JS — в меню их быть не должно
             anchors = [a for a in anchors if a not in TEACHER_SECTIONS]
@@ -225,6 +256,22 @@ def attach_materials(out_dir, course_files, mode="student"):
           "window.__UMK_COURSES__ = " + json.dumps(data, ensure_ascii=False) + ";\n")
     io.open(os.path.join(out_dir, "data", "courses.js"), "w", encoding="utf-8", newline="\n").write(js)
     return data
+
+
+def guess_anchors(html, live):
+    """Разделы документа для меню «перейти к разделу» — по заголовкам секций.
+
+    Нужен только для курсов, добавленных через панель правки: у них в реестре
+    ещё нет списка anchors, а руками его писать никто не станет.
+    """
+    found = re.findall(r"""<section\b[^>]*\bid=["']([\w-]+)["'][^>]*>\s*(?:<h[12][^>]*>([^<]{2,60})</h[12]>)??""",
+                       html)
+    out = []
+    for sec_id, title in found:
+        if sec_id not in live or sec_id in out:
+            continue
+        out.append(sec_id)
+    return out[:14]
 
 
 LAT = {"а": "a", "б": "b", "в": "v", "г": "g", "д": "d", "е": "e", "ё": "e", "ж": "zh", "з": "z",
@@ -496,30 +543,19 @@ def read_xlsx(path):
     return {"encoding": "xlsx", "columns": header, "rows": body}
 
 
-# --- админка ------------------------------------------------------------------------------
+def strip_edit_panel(out_dir):
+    """Убирает из студенческого каталога кнопку правки и её скрипт.
 
-def inject_admin_hash(out_dir):
-    """Подставляет в admin.js хэш пароля из admin.password (файл вне git).
-
-    Пароль не хранится в репозитории и не попадает в студенческую сборку: там
-    admin.js вообще нет. Если файла нет — сборка полной версии предупреждает и
-    оставляет вход отключённым, чтобы не публиковать пустой пароль.
+    Сама кнопка скрыта до ответа /api/session, но в публичной сборке не должно
+    быть даже запроса: скрипта там нет, значит и тег <script> лишний.
     """
-    src = os.path.join(ROOT, "admin.password")
-    js = os.path.join(out_dir, "assets", "js", "admin.js")
-    if not os.path.isfile(js):
+    page = os.path.join(out_dir, "index.html")
+    if not os.path.isfile(page):
         return
-    if not os.path.isfile(src):
-        text = io.open(js, encoding="utf-8").read()
-        io.open(js, "w", encoding="utf-8", newline="\n").write(
-            text.replace("__ADMIN_HASH__", "x" * 64))
-        print(" ВНИМАНИЕ: нет admin.password — вход в админку отключён")
-        return
-    pw = io.open(src, encoding="utf-8").read().strip()
-    digest = hashlib.sha256(("umk-portal-2026" + pw).encode("utf-8")).hexdigest()
-    text = io.open(js, encoding="utf-8").read()
-    io.open(js, "w", encoding="utf-8", newline="\n").write(
-        text.replace("__ADMIN_HASH__", digest))
+    html = io.open(page, encoding="utf-8").read()
+    html = re.sub(r'<script src="assets/js/edit\.js"></script>\s*', "", html)
+    html = re.sub(r'\s*<button id="editBtn"[^>]*>[^<]*</button>', "", html)
+    io.open(page, "w", encoding="utf-8", newline="\n").write(html)
 
 
 # --- service worker -----------------------------------------------------------------------
@@ -568,14 +604,15 @@ def main():
             shutil.rmtree(out_dir)
         os.makedirs(out_dir)
         # статика хаба: в студенческую сборку попадает только каталог. Страница
-        # расписания/дедлайнов и админка остаются в преподавательской (dist/full
-        # не публикуется): студенту там смотреть нечего, а вход по паролю в
-        # статике всё равно не защита — файла просто не должно быть в dist/student.
+        # расписания/дедлайнов остаётся в преподавательской (dist/full не
+        # публикуется): студенту там смотреть нечего. Правка каталога живёт в
+        # edit.js и требует сервера (tools/serve.py), поэтому в публичной сборке
+        # этого скрипта тоже быть не должно — см. strip_edit_panel().
         full = mode == "full"
         static = ("index.html", "404.html", "offline.html", "manifest.webmanifest",
                   "assets", "data", "favicon.svg", "icons")
         if full:
-            static = static + ("schedule.html", "admin.html")
+            static = static + ("schedule.html",)
         for item in static:
             s = os.path.join(ROOT, item)
             if not os.path.exists(s):
@@ -583,7 +620,7 @@ def main():
             if not os.path.isdir(s):
                 shutil.copy2(s, os.path.join(out_dir, item))
                 continue
-            ignore = () if full else ("ktp", "deadlines*.csv", "schedule.js", "schedule.css", "admin.js")
+            ignore = () if full else ("ktp", "deadlines*.csv", "schedule.js", "schedule.css", "edit.js")
             shutil.copytree(s, os.path.join(out_dir, item), ignore=shutil.ignore_patterns(*ignore))
 
         report = copy_courses(mode, out_dir)
@@ -591,8 +628,9 @@ def main():
         stats = normalize_ktp(out_dir) if full else {}
         if full:
             compile_deadlines(out_dir)
-            inject_admin_hash(out_dir)
         stamp(out_dir, mode)
+        if not full:
+            strip_edit_panel(out_dir)
 
         light, heavy, build_id = build_sw(out_dir)
         io.open(os.path.join(out_dir, ".nojekyll"), "w").write("")

@@ -42,19 +42,7 @@ a{color:var(--acc2)}
   color:var(--tx);cursor:pointer;font-size:16px}
 .icon-btn:hover{border-color:var(--acc)}
 
-/* администрирование (только dist/full, в студенческой сборке файла нет) */
-.login{max-width:420px;margin:12vh auto;background:var(--card);border:1px solid var(--line);
-  border-radius:var(--r);padding:26px}
-.login h2{margin:0 0 6px;font-size:19px}
-.login p{margin:0 0 16px;color:var(--tx3);font-size:13px}
-.login input{width:100%;padding:12px 14px;border-radius:11px;border:1px solid var(--line);
-  background:var(--bg2);color:var(--tx);font-size:15px}
-.login input:focus{outline:none;border-color:var(--acc)}
-.login .err{color:var(--bad);font-size:13px;min-height:18px;margin:8px 0 0}
-.admin-bar{display:flex;align-items:center;gap:12px;margin:6px 0 18px;flex-wrap:wrap}
-.admin-bar h1{margin:0;font-size:21px}
-.admin-note{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--warn);
-  border-radius:10px;padding:12px 15px;font-size:13.5px;color:var(--tx2);margin-bottom:18px}
+/* таблица панели правки (assets/js/edit.js) */
 .admin-table{width:100%;border-collapse:collapse;font-size:13.5px;background:var(--card);
   border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
 .admin-table th,.admin-table td{padding:9px 11px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
@@ -68,20 +56,8 @@ a{color:var(--acc2)}
 .row-acts button:hover{border-color:var(--acc)}
 .row-acts .del{border-color:var(--bad);color:var(--bad)}
 .row-acts .del:hover{background:var(--bad);color:#fff}
-.admin-form{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:18px;margin:16px 0}
-.admin-form h3{margin:0 0 14px;font-size:15px}
-.admin-form .row{display:flex;gap:10px;flex-wrap:wrap}
-.admin-form label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--tx3);
-  margin-bottom:10px;flex:1;min-width:170px}
-.admin-form input,.admin-form textarea{padding:9px 11px;border-radius:9px;border:1px solid var(--line);
-  background:var(--bg2);color:var(--tx);font-size:13.5px;font-family:inherit;width:100%}
-.admin-form textarea{min-height:60px;resize:vertical}
-.admin-form .btns{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
 .btn.warn{background:var(--warn);border-color:var(--warn);color:#20180a}
 .btn.bad{background:transparent;border-color:var(--bad);color:var(--bad)}
-.export-box{background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:12px;
-  font:12px/1.5 ui-monospace,Consolas,monospace;white-space:pre-wrap;word-break:break-all;
-  max-height:280px;overflow:auto;margin:10px 0}
 
 /* герой */
 .hero{padding:26px 0 6px}
@@ -148,6 +124,25 @@ select{padding:9px 11px;border-radius:10px;border:1px solid var(--line);backgrou
 .jump select{min-width:150px}
 .stars{position:absolute;top:14px;right:14px;font-size:15px;color:var(--tx3);background:none;border:0;cursor:pointer}
 .stars.on{color:var(--warn)}
+
+.edit-modal{position:fixed;inset:0;z-index:200;background:rgba(0,0,0,.55);
+  display:flex;align-items:flex-start;justify-content:center;overflow-y:auto;
+  padding:30px 10px;box-sizing:border-box}
+.edit-panel{background:var(--bg);border:1px solid var(--line);border-radius:var(--r);
+  padding:18px 22px;width:min(960px,100%);margin-bottom:30px;box-shadow:var(--shadow)}
+.edit-head{display:flex;align-items:center;gap:10px;margin-bottom:14px;font-size:16px}
+.edit-head b{flex:1}
+.edit-head .icon-btn{width:32px;height:32px;font-size:20px;line-height:1}
+.edit-body{max-height:70vh;overflow-y:auto}
+.edit-hint{font-size:13px;color:var(--tx3);margin:0 0 12px}
+.edit-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px 16px}
+.edit-grid label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--tx3)}
+.edit-grid input,.edit-grid select{padding:8px 10px;border-radius:8px;border:1px solid var(--line);
+  background:var(--bg2);color:var(--tx);font-size:13.5px;font-family:inherit;width:100%}
+.edit-grid textarea{padding:8px 10px;border-radius:8px;border:1px solid var(--line);
+  background:var(--bg2);color:var(--tx);font-size:13.5px;font-family:inherit;width:100%;
+  min-height:50px;resize:vertical}
+.edit-grid .chk{display:flex;align-items:center;gap:6px;margin-top:4px}
 
 /* просмотр */
 .reader{position:fixed;inset:0;z-index:100;background:var(--bg);display:flex;flex-direction:column}

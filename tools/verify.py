@@ -98,10 +98,16 @@ def check_hub(mode):
                 problems.append(("HUB-LINK", page, "ссылка на schedule.html вне студенческого объёма"))
         if os.path.exists(os.path.join(base, "schedule.html")):
             problems.append(("HUB-LEAK", mode, "в студенческой сборке есть schedule.html"))
-        # админка в публичную сборку попадать не должна ни файлом, ни скриптом
-        for leak in ("admin.html", os.path.join("assets", "js", "admin.js")):
+        # правка каталога живёт только на сервере разработчика: в публичной
+        # сборке не должно быть ни скрипта, ни кнопки, ни запроса к /api
+        for leak in ("assets/js/edit.js",):
             if os.path.exists(os.path.join(base, leak)):
-                problems.append(("ADMIN-LEAK", mode, leak))
+                problems.append(("EDIT-LEAK", mode, leak))
+        page = os.path.join(base, "index.html")
+        if os.path.isfile(page):
+            html = io.open(page, encoding="utf-8").read()
+            if "editBtn" in html or "assets/js/edit.js" in html:
+                problems.append(("EDIT-LEAK", "index.html", "осталась кнопка или скрипт правки"))
 
     sw = os.path.join(base, "sw.js")
     if not os.path.isfile(sw):
